@@ -1,0 +1,6 @@
+{
+  "name": "GROWMINT EARN",
+  "description": "Professional modern mobile-first earning and rewards platform with Share Karo, Earn Karo tagline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'bittu9699650813@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      
+      // Allow user creation only by the owner themselves, with initial safe fields and role 'user' / 0 balance
+      allow create: if request.auth != null && request.auth.uid == userId &&
+        (!request.resource.data.keys().hasAll(['role']) || request.resource.data.role == 'user') &&
+        (!request.resource.data.keys().hasAll(['walletBalance']) || request.resource.data.walletBalance == 0.0) &&
+        (!request.resource.data.keys().hasAll(['totalEarnings']) || request.resource.data.totalEarnings == 0.0);
+
+      // Allow updates by owner, but prevent changing role or wallet/earnings unless admin
+      allow update: if request.auth != null && request.auth.uid == userId &&
+        (!request.resource.data.keys().hasAll(['role']) || request.resource.data.role == resource.data.role || isAdmin()) &&
+        (!request.resource.data.keys().hasAll(['walletBalance']) || request.resource.data.walletBalance == resource.data.walletBalance || isAdmin()) &&
+        (!request.resource.data.keys().hasAll(['totalEarnings']) || request.resource.data.totalEarnings == resource.data.totalEarnings || isAdmin());
+
+      allow delete: if isAdmin();
+      
+      match /cart/{itemId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      match /wishlist/{itemId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    match /clicks/{clickId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, write: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow read, write: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+  }
+}
