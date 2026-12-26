@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Growmint Earn</string>
+    <string name="default_web_client_id" translatable="false">188657689843-67v0p7lvdgd2ei9fmq148b97ufhhd871.apps.googleusercontent.com</string>
 </resources>
