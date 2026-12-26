@@ -14,13 +14,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 object GrowmintRepository {
-  private val auth = Firebase.auth
-  private val db = Firebase.firestore("ai-studio-android-growmint-32e53bfe-36d0-4ca2-b1ec-367b3724b00e")
+  private val auth by lazy { Firebase.auth }
+  private val db by lazy { Firebase.firestore("ai-studio-android-growmint-32e53bfe-36d0-4ca2-b1ec-367b3724b00e") }
 
   private val _currentUser = MutableStateFlow<User?>(null)
   val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
-  private val _isLoggedIn = MutableStateFlow(auth.currentUser != null)
+  private val _isLoggedIn by lazy { MutableStateFlow(try { auth.currentUser != null } catch (e: Exception) { false }) }
   val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
   private val _isAdmin = MutableStateFlow(false)
